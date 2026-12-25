@@ -4,7 +4,7 @@ import { Icon, Panel, SplitGrid, ext } from "../ui";
 
 const NAME = ["Glauber", "Monteiro"].map((wd, li) => [...wd].map((ch, k) => ({ ch, d: Math.round((0.12 + li * 0.14 + k * 0.035) * 1000) })));
 
-/** Estado inicial dos blocos do hero; o anime.js anima a entrada após o loader. */
+/** Estado inicial dos blocos do hero; o anime.js anima a entrada ao abrir a página. */
 const pre = { opacity: 0, transform: "translateY(14px)" };
 
 export function Hero({ hintRef, introRef, stage, onAskQuote }: { hintRef: Ref<HTMLDivElement>; introRef: Ref<HTMLDivElement>; stage: boolean; onAskQuote: () => void }) {
