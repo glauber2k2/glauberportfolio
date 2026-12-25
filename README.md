@@ -14,7 +14,7 @@ npm run build && npm start
 
 | Efeito | Biblioteca | Onde |
 |---|---|---|
-| Loader 000→100 + cortina, nome letra a letra, reveal com blur no scroll | **anime.js v4** | `lib/motion.ts` |
+| Nome letra a letra, reveal com blur no scroll | **anime.js v4** | `lib/motion.ts` |
 | Contadores das estatísticas | **React Bits** (`CountUp`, via registry reactbits.dev) | `components/reactbits/CountUp.tsx` |
 | Notebook 3D que muda a tela e se desmonta a cada capítulo | **Three.js** | `lib/laptop-scene.ts` |
 | Scroll suave | **Lenis** | `components/Portfolio.tsx` |

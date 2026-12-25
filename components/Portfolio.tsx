@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import type Lenis from "lenis";
 import { CALLOUTS, DESK_MQ, EMAIL, EMPTY_FORM, PROJECTS, type Filter, type FormState, type FormStatus } from "@/lib/data";
-import { initReveal, runHeroIntro, runLoader } from "@/lib/motion";
+import { initReveal, runHeroIntro } from "@/lib/motion";
 import type { SceneInput } from "@/lib/laptop-scene";
 import { Header } from "./sections/Header";
 import { Hero } from "./sections/Hero";
@@ -46,7 +46,6 @@ function useMedia(query: string, ssr: boolean) {
 
 export default function Portfolio() {
   const [theme, setThemeState] = useState<"dark" | "light">("dark");
-  const [loaded, setLoaded] = useState(false);
   const [ui, setUi] = useState<ScrollUi>({ chapter: 0, tl: 0, proj: 0, step: -1, scrolled: false });
   const [hl, setHl] = useState<string | null>(null);
   const [projHover, setProjHover] = useState<number | null>(null);
@@ -69,8 +68,6 @@ export default function Portfolio() {
   const progressRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
   const introRef = useRef<HTMLDivElement>(null);
-  const loaderRef = useRef<HTMLDivElement>(null);
-  const loaderNumRef = useRef<HTMLDivElement>(null);
   const tlFillRef = useRef<HTMLDivElement>(null);
 
   const rt = useRef<Runtime>({ c: 0, endT: 0, mx: null, my: null, hoverTarget: null, reduced: false, fine: false, lenis: null, lapClick: null });
@@ -81,10 +78,10 @@ export default function Portfolio() {
 
   // Espelho do estado React para a cena 3D (lido a cada frame)
   const live = useRef<Omit<SceneInput, "c" | "endT" | "mx" | "my" | "hoverTarget" | "reduced" | "fine" | "desk">>({
-    modal, hl, projHover, proj: ui.proj, visible, tl: ui.tl, step: ui.step, form, status, loaded, menu,
+    modal, hl, projHover, proj: ui.proj, visible, tl: ui.tl, step: ui.step, form, status, menu,
   });
   useEffect(() => {
-    live.current = { modal, hl, projHover, proj: ui.proj, visible, tl: ui.tl, step: ui.step, form, status, loaded, menu };
+    live.current = { modal, hl, projHover, proj: ui.proj, visible, tl: ui.tl, step: ui.step, form, status, menu };
     uiRef.current = ui;
   });
 
@@ -110,17 +107,6 @@ export default function Portfolio() {
     if (lock) rt.current.lenis?.stop();
     else rt.current.lenis?.start();
   }, [menu, modal]);
-
-  // Entrada do hero após o loader
-  useEffect(() => {
-    if (!loaded || !introRef.current) return;
-    const root = introRef.current.parentElement!;
-    if (rt.current.reduced) {
-      root.querySelectorAll<HTMLElement>("[data-letter],[data-intro]").forEach((el) => { el.style.opacity = "1"; el.style.transform = "none"; });
-      return;
-    }
-    runHeroIntro(root);
-  }, [loaded]);
 
   useEffect(() => {
     const R = rt.current;
@@ -156,10 +142,10 @@ export default function Portfolio() {
       if (R.lapClick && !target.closest?.("a,button,input,textarea,label,[role=dialog]")) R.lapClick();
     });
 
-    // Loader (anime.js)
-    const loader = loaderRef.current!;
-    if (R.reduced) { loader.style.display = "none"; requestAnimationFrame(() => setLoaded(true)); }
-    else offs.push(runLoader(loader, loaderNumRef.current, () => setLoaded(true)));
+    // Entrada do hero (anime.js)
+    const hero = introRef.current!.parentElement!;
+    if (R.reduced) hero.querySelectorAll<HTMLElement>("[data-letter],[data-intro]").forEach((el) => { el.style.opacity = "1"; el.style.transform = "none"; });
+    else runHeroIntro(hero);
 
     if (!R.reduced) offs.push(initReveal(root));
 
@@ -362,11 +348,6 @@ export default function Portfolio() {
       <Footer year={year} />
 
       {modal && <CaseModal project={modalProject} onClose={closeModal} />}
-
-      <div ref={loaderRef} aria-hidden="true" className="fixed inset-0 z-[120] flex flex-col items-center justify-center gap-3.5 bg-[#0A0A0B] text-[#EDEDEF]">
-        <div className="font-mono text-[40px] font-medium tracking-[-.04em]">GM</div>
-        <div ref={loaderNumRef} className="font-mono text-[12px] tracking-[.1em] text-[#8B8B94]">000</div>
-      </div>
     </div>
   );
 }

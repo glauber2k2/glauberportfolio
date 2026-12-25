@@ -21,8 +21,6 @@ export type SceneInput = {
   step: number;
   form: FormState;
   status: FormStatus;
-  /** Loader terminou (no modo compacto o notebook já abre no hero). */
-  loaded: boolean;
   /** Menu mobile aberto (esconde o dock). */
   menu: boolean;
   /** Layout desktop (DESK_MQ); fora dele a cena vai para o slot do hero / dock. */
@@ -523,8 +521,8 @@ export function createLaptopScene(h: Hooks) {
       lastKey = "";
     }
 
-    // No modo compacto o notebook já aparece aberto no hero (após o loader)
-    const cc = compact && s.c < 1 ? Math.max(s.c, s.loaded ? 0.62 : 0) : s.c;
+    // No modo compacto o notebook já aparece aberto no hero
+    const cc = compact && s.c < 1 ? Math.max(s.c, 0.62) : s.c;
     const tgt = sample(cc), k = s.reduced ? 1 : 0.085;
     FIELDS.forEach((n) => { cur[n] += (tgt[n] - cur[n]) * k; });
     const endT = s.endT, eS = ease(endT), lidV = cur.lid, onV = cur.on * (1 - eS);

@@ -1,28 +1,4 @@
-import { animate, cubicBezier } from "animejs";
-
-const curtain = cubicBezier(0.76, 0, 0.24, 1);
-
-/** Contador 000→100 e depois a cortina sobe. */
-export function runLoader(el: HTMLElement, num: HTMLElement | null, onDone: () => void) {
-  const counter = { v: 0 };
-  const count = animate(counter, {
-    v: 100,
-    duration: 1100,
-    ease: "linear",
-    onUpdate: () => {
-      if (num) num.textContent = String(Math.round(counter.v)).padStart(3, "0");
-    },
-    onComplete: () => {
-      onDone();
-      animate(el, {
-        translateY: { to: "-100%", duration: 900, ease: curtain },
-        opacity: { to: 0, duration: 600, ease: "outQuad" },
-        onComplete: () => { el.style.display = "none"; },
-      });
-    },
-  });
-  return () => count.revert();
-}
+import { animate } from "animejs";
 
 /** Entrada do hero: letras do nome sobem em cascata e os blocos aparecem em sequência. */
 export function runHeroIntro(root: HTMLElement) {
